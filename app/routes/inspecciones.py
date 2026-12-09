@@ -6,7 +6,10 @@ from app.db import get_db_connection
 
 inspecciones_bp = Blueprint("inspecciones", __name__, url_prefix="/api/inspecciones")
 
-ESTADOS_VALIDOS = {"pendiente", "en_proceso", "aprobada", "observada", "cerrada"}
+ESTADOS_VALIDOS = {
+    "pendiente", "en_proceso", "aprobada", "observada", "cerrada",
+    "programada", "realizada", "cancelada",
+}
 
 
 def _get_json_body():
