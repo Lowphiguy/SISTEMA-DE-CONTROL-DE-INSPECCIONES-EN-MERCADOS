@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar | Control de inspecciones en mercados</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container-fluid"><div class="row min-vh-100">
+    <section class="col-lg-6 login-lado">
+      <h1 class="display-5">Mercados más seguros y ordenados</h1>
+      <div class="linea"></div>
+      <p class="fs-5">Programa inspecciones, registra observaciones y verifica que cada puesto las corrija.</p>
+    </section>
+    <main class="col-lg-6 d-flex align-items-center justify-content-center p-4">
+      <div class="w-100" style="max-width:380px">
+        <h2 class="h3 fw-bold mb-1">Ingresa a tu cuenta</h2>
+        <p class="text-secondary mb-4">Usa el usuario que te dio la administración.</p>
+        <div id="aviso" class="alert alert-danger d-none" role="alert"></div>
+        <form id="form-login">
+          <div class="mb-3"><label for="username" class="form-label">Usuario</label>
+            <input id="username" class="form-control form-control-lg" autocomplete="username" required autofocus></div>
+          <div class="mb-4"><label for="password" class="form-label">Contraseña</label>
+            <input type="password" id="password" class="form-control form-control-lg" autocomplete="current-password" required></div>
+          <button id="btn-ingresar" class="btn btn-oro btn-lg w-100">Ingresar</button>
+        </form>
+        <p class="text-secondary small mt-5 mb-0">Proyecto Web III · UMSA Informática · musk</p>
+      </div>
+    </main>
+  </div></div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/login.js"></script>
+</body>
+</html>

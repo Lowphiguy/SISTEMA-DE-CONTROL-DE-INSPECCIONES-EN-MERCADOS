@@ -1,0 +1,20 @@
+:root { --azul: #132238; --oro: #d4a75f; --fondo: #f4f6fa; }
+body { background: var(--fondo); color: #182438; font-family: "DM Sans", system-ui, sans-serif; }
+.btn-oro { background: var(--oro); border-color: var(--oro); color: #132238; font-weight: 600; }
+.btn-oro:hover, .btn-oro:focus { background: #c4963f; border-color: #c4963f; color: #132238; }
+.lateral { width: 240px; background: var(--azul); position: fixed; inset: 0 auto 0 0; padding: 22px 14px; display: flex; flex-direction: column; color: #fff; }
+.marca { font-weight: 800; font-size: 1.15rem; padding: 0 10px 24px; }
+.marca small { display: block; font-weight: 400; font-size: .75rem; color: var(--oro); }
+.lateral nav a { display: block; color: #aab7c8; text-decoration: none; padding: 10px 12px; border-radius: 6px; font-size: .92rem; margin-bottom: 3px; }
+.lateral nav a:hover { background: #ffffff14; color: #fff; }
+.lateral nav a.activo { background: #263b55; color: #fff; box-shadow: inset 3px 0 var(--oro); }
+.usuario { border-top: 1px solid #ffffff22; padding: 14px 10px 0; font-size: .85rem; }
+.principal { margin-left: 240px; }
+.encabezado { background: #fff; border-bottom: 1px solid #e9edf2; padding: 18px 28px; }
+.tarjeta-modulo { text-decoration: none; color: inherit; }
+.tarjeta-modulo:hover .card { border-color: var(--oro); }
+.login-lado { background: linear-gradient(145deg, #101d32, #1b3450); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 48px 8%; }
+.login-lado h1 { font-weight: 800; max-width: 12ch; line-height: 1.1; }
+.login-lado .linea { width: 64px; height: 3px; background: var(--oro); margin: 24px 0 16px; }
+.login-lado p { color: #b9c6d5; max-width: 38ch; }
+@media (max-width: 768px) { .lateral { position: static; width: auto; } .principal { margin-left: 0; } }
