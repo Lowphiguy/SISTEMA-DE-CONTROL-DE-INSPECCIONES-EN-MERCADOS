@@ -1,0 +1,1 @@
+# Paquete de rutas / blueprints del sistema de control de inspecciones
