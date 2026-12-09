@@ -1,3 +1,4 @@
+
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
@@ -9,9 +10,11 @@ from app.routes.puestos import puestos_bp
 from app.routes.inspectores import inspectores_bp
 from app.routes.inspecciones import inspecciones_bp
 from app.routes.observaciones import observaciones_bp
+from app.routes.reportes import reportes_bp
 
 
 def create_app():
+    
     app = Flask(__name__)
     app.config.from_object(Config)
 
@@ -24,6 +27,7 @@ def create_app():
     app.register_blueprint(inspectores_bp)
     app.register_blueprint(inspecciones_bp)
     app.register_blueprint(observaciones_bp)
+    app.register_blueprint(reportes_bp)
 
     @app.get("/api/health")
     def health():

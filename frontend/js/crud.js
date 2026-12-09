@@ -55,13 +55,14 @@ async function iniciarModulo() {
 
   async function abrirForm(fila) {
     editando = fila;
+    const campos = mod.campos.filter((c) => !(c.propio && rol !== "admin")); // el inspector no elige inspector
     document.getElementById("modal-titulo").textContent = fila ? "Editar registro" : "Nuevo registro";
-    for (const c of mod.campos) {
+    for (const c of campos) {
       if (c.sel && !opcionesSel[c.k]) { const r = await apiFetch(c.sel.ruta); opcionesSel[c.k] = r && r.ok ? r.datos.data : []; }
     }
-    document.getElementById("modal-cuerpo").innerHTML = '<div id="modal-aviso"></div>' + mod.campos.map((c) => {
+    document.getElementById("modal-cuerpo").innerHTML = '<div id="modal-aviso"></div>' + campos.map((c) => {
       const v = fila ? fila[c.k] ?? "" : c.defecto ?? "";
-      const req = c.req ? "required" : "";
+      const req = c.req || (c.reqAlta && !fila) ? "required" : "";
       const input = c.sel
         ? `<select class="form-select" name="${c.k}" ${req}><option value="">Selecciona...</option>${opcionesSel[c.k].map((o) => `<option value="${o[c.sel.id]}" ${String(o[c.sel.id]) === String(v) ? "selected" : ""}>${esc(c.sel.txt(o))}</option>`).join("")}</select>`
         : c.opciones
@@ -76,6 +77,10 @@ async function iniciarModulo() {
     e.preventDefault();
     const cuerpo = {};
     new FormData(e.target).forEach((v, k) => { cuerpo[k] = v; });
+    mod.campos.forEach((c) => {
+      if (c.tipo === "password" && !cuerpo[c.k]) delete cuerpo[c.k]; // al editar, contraseña vacía = no cambiar
+      if (c.propio && rol !== "admin" && !editando) cuerpo[c.k] = String((obtenerInspector() || {}).idInspector);
+    });
     const r = await apiFetch(editando ? `${mod.ruta}/${editando[mod.id]}` : mod.ruta, { method: editando ? "PUT" : "POST", body: JSON.stringify(cuerpo) });
     if (!r) return;
     if (!r.ok) { document.getElementById("modal-aviso").innerHTML = `<div class="alert alert-danger">${esc(r.datos.error || "No se pudo guardar.")}</div>`; return; }
