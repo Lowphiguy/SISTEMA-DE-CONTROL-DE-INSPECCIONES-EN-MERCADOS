@@ -13,8 +13,43 @@
   <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/layout.js"></script>
   <script>
     const cont = montarLayout("reportes", "Reportes");
-    // COMPAÑERO: aquí van los reportes por sector, estado y fecha (necesitan un endpoint /api/reportes en Flask).
-    cont.innerHTML = '<div class="alert alert-warning">Reportes pendientes de implementar.</div>';
+    const ESTADOS = ["pendiente", "programada", "en_proceso", "realizada", "observada", "aprobada", "cerrada", "cancelada"];
+    cont.innerHTML = `
+      <div class="row g-2 align-items-end mb-3">
+        <div class="col-md-3"><label class="form-label small mb-0">Sector</label><select id="r-sector" class="form-select"><option value="">Todos</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Estado</label><select id="r-estado" class="form-select"><option value="">Todos</option>${ESTADOS.map((e) => `<option>${e}</option>`).join("")}</select></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Desde</label><input id="r-desde" type="date" class="form-control"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Hasta</label><input id="r-hasta" type="date" class="form-control"></div>
+        <div class="col-md-2"><button id="r-ir" class="btn btn-oro w-100">Generar reporte</button></div>
+      </div>
+      <div id="r-aviso"></div>
+      <div class="row g-3 mb-4" id="r-resumen"></div>
+      <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 fw-bold m-0" id="r-total"></h2><button class="btn btn-sm btn-outline-secondary" onclick="window.print()">Imprimir</button></div>
+      <div class="table-responsive bg-white border rounded"><table class="table table-hover mb-0">
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Motivo</th><th>Estado</th><th>Puesto</th><th>Sector</th><th>Inspector</th><th>Observaciones</th><th>Pendientes</th></tr></thead>
+        <tbody id="r-filas"></tbody></table></div>`;
+
+    const tarjeta = (titulo, filas, k) => `<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><h3 class="h6 fw-bold">${titulo}</h3>${
+      filas.length ? filas.map((f) => `<div class="d-flex justify-content-between small"><span>${esc(f[k])}</span><strong>${f.total}</strong></div>`).join("") : '<span class="small text-secondary">Sin datos</span>'}</div></div></div>`;
+
+    async function generar() {
+      const p = new URLSearchParams();
+      [["idSector", "r-sector"], ["estado", "r-estado"], ["desde", "r-desde"], ["hasta", "r-hasta"]].forEach(([k, id]) => { const v = document.getElementById(id).value; if (v) p.set(k, v); });
+      const [lista, res] = await Promise.all([apiFetch("/reportes/inspecciones?" + p), apiFetch("/reportes/resumen")]);
+      if (!lista || !res) return;
+      if (!lista.ok || !res.ok) { document.getElementById("r-aviso").innerHTML = `<div class="alert alert-danger">${esc(lista.datos.error || res.datos.error || "No se pudo generar el reporte.")}</div>`; return; }
+      document.getElementById("r-aviso").innerHTML = "";
+      const d = res.datos;
+      document.getElementById("r-resumen").innerHTML = tarjeta("Inspecciones por sector", d.porSector, "sector") + tarjeta("Inspecciones por estado", d.porEstado, "estado")
+        + tarjeta("Observaciones por estado", d.observacionesPorEstado, "estado") + tarjeta("Observaciones vencidas", [{ nombre: "Sin corregir y fuera de plazo", total: d.observacionesVencidas }], "nombre");
+      document.getElementById("r-total").textContent = `${lista.datos.total} inspecciones encontradas`;
+      document.getElementById("r-filas").innerHTML = lista.datos.data.length ? lista.datos.data.map((f) => `<tr><td>${esc(f.fecha)}</td><td>${esc(f.hora)}</td><td>${esc(f.motivo)}</td><td>${esc(f.estado)}</td><td>${esc(f.numeroPuesto)}</td><td>${esc(f.sectorNombre)}</td><td>${esc(f.inspectorNombre)}</td><td>${f.totalObservaciones}</td><td>${f.observacionesPendientes}</td></tr>`).join("")
+        : '<tr><td colspan="9" class="text-center text-secondary py-4">No hay inspecciones con esos filtros.</td></tr>';
+    }
+
+    apiFetch("/sectores").then((r) => { if (r && r.ok) document.getElementById("r-sector").innerHTML += r.datos.data.map((s) => `<option value="${s.idSector}">${esc(s.nombre)}</option>`).join(""); });
+    document.getElementById("r-ir").onclick = generar;
+    generar();
   </script>
 </body>
 </html>
