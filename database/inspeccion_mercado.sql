@@ -130,7 +130,7 @@ INSERT INTO puesto (numeroPuesto, actividad, ubicacion, horario, idSector, idCom
 ('D-03', 'Comida rápida',                  'Sector gastronómico, mesa 3',  '10:00 - 20:00', 4, 7);
 
 INSERT INTO inspector (nombres, apellidos, ci, telefono, username, passwordHash, rol) VALUES
-('Teresa',  'Ramos Moya',    '4567890', '79012345', 'admin',   'scrypt:32768:8:1$MUaTpDiU4bkUYuSd$1d36a029b761b63e04f5b1905d9903c9bc8e5a1d6a5f1aad5611bea6736f7f9db95790a98a94d462841a3a5083c5859b38d9a3d93d1d7960ef2dbb21726f290a', 'admin'),
+('Teresa',  'Ramos Moya',    '4567890', '79012345', 'admin',   'scrypt:32768:8:1$PdlMqLhq1ClEmUnA$d781aa1da306f376f022b78516abe668a412a07bdaa87b19bebf3e05d369bf9596e62b0d2e4a9e29792e720d94feee452b3ca5f36dbad7c106d661a3f7a05249', 'admin'),
 ('Silvia',  'Torrez Quispe', '5678901', '70123456', 'storrez', 'scrypt:32768:8:1$3ZRSfFyhmLwFdYyL$39faea6c4deb35168fd820d0dbb63839c815f048d986ebf725a860802f3623918b3ea9ba145bd98d7d2c2690e3ade633b4c4c5e86ebdd84f1323b597fbfc2787', 'inspector'),
 ('Marco',   'Villca Nina',   '6901234', '71098765', 'mvillca', 'scrypt:32768:8:1$3ZRSfFyhmLwFdYyL$39faea6c4deb35168fd820d0dbb63839c815f048d986ebf725a860802f3623918b3ea9ba145bd98d7d2c2690e3ade633b4c4c5e86ebdd84f1323b597fbfc2787', 'inspector');
 
