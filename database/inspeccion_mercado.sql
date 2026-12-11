@@ -1,11 +1,31 @@
-CREATE DATABASE inspecciones_mercado;
+-- =====================================================================
+-- Sistema de Control de Inspecciones en Mercados
+-- Script de creación de la base de datos (DDL) y datos iniciales (DML)
+-- Motor: MySQL 8.0+ / MariaDB 10.4+   Codificación: utf8mb4
+-- El script puede ejecutarse varias veces: borra y vuelve a crear las
+-- tablas, dejando la base con los datos iniciales.
+-- =====================================================================
+
+SET NAMES utf8mb4;
+
+CREATE DATABASE IF NOT EXISTS inspecciones_mercado
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
 USE inspecciones_mercado;
+
+DROP TABLE IF EXISTS observacion;
+DROP TABLE IF EXISTS inspeccion;
+DROP TABLE IF EXISTS inspector;
+DROP TABLE IF EXISTS puesto;
+DROP TABLE IF EXISTS comerciante;
+DROP TABLE IF EXISTS sector;
 
 CREATE TABLE sector (
     idSector     INT AUTO_INCREMENT PRIMARY KEY,
     nombre       VARCHAR(60)  NOT NULL UNIQUE,
     descripcion  VARCHAR(200)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 CREATE TABLE comerciante (
     idComerciante INT AUTO_INCREMENT PRIMARY KEY,
@@ -13,7 +33,8 @@ CREATE TABLE comerciante (
     apellidos     VARCHAR(60) NOT NULL,
     ci            VARCHAR(15) NOT NULL UNIQUE,
     telefono      VARCHAR(15)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 CREATE TABLE puesto (
     idPuesto      INT AUTO_INCREMENT PRIMARY KEY,
@@ -25,7 +46,8 @@ CREATE TABLE puesto (
     idComerciante INT NOT NULL,
     FOREIGN KEY (idSector) REFERENCES sector(idSector),
     FOREIGN KEY (idComerciante) REFERENCES comerciante(idComerciante)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 CREATE TABLE inspector (
     idInspector  INT AUTO_INCREMENT PRIMARY KEY,
@@ -35,8 +57,10 @@ CREATE TABLE inspector (
     telefono     VARCHAR(15),
     username     VARCHAR(30)  NOT NULL UNIQUE,
     passwordHash VARCHAR(255) NOT NULL,
-    rol          VARCHAR(20)  NOT NULL
-);
+    rol          VARCHAR(20)  NOT NULL,
+    CONSTRAINT chk_inspector_rol CHECK (rol IN ('admin', 'inspector'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 CREATE TABLE inspeccion (
     idInspeccion INT AUTO_INCREMENT PRIMARY KEY,
@@ -47,8 +71,15 @@ CREATE TABLE inspeccion (
     idPuesto     INT NOT NULL,
     idInspector  INT NOT NULL,
     FOREIGN KEY (idPuesto) REFERENCES puesto(idPuesto),
-    FOREIGN KEY (idInspector) REFERENCES inspector(idInspector)
-);
+    FOREIGN KEY (idInspector) REFERENCES inspector(idInspector),
+    CONSTRAINT chk_inspeccion_estado CHECK (estado IN (
+        'pendiente', 'programada', 'en_proceso', 'realizada',
+        'observada', 'aprobada', 'cerrada', 'cancelada'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE INDEX idx_inspeccion_fecha  ON inspeccion (fecha);
+CREATE INDEX idx_inspeccion_estado ON inspeccion (estado);
+
 
 CREATE TABLE observacion (
     idObservacion            INT AUTO_INCREMENT PRIMARY KEY,
@@ -62,8 +93,13 @@ CREATE TABLE observacion (
     idInspeccion             INT NOT NULL,
     idInspeccionVerificacion INT,
     FOREIGN KEY (idInspeccion) REFERENCES inspeccion(idInspeccion),
-    FOREIGN KEY (idInspeccionVerificacion) REFERENCES inspeccion(idInspeccion)
-);
+    FOREIGN KEY (idInspeccionVerificacion) REFERENCES inspeccion(idInspeccion),
+    CONSTRAINT chk_observacion_gravedad CHECK (gravedad IN ('leve', 'moderada', 'grave', 'critica')),
+    CONSTRAINT chk_observacion_estado   CHECK (estado IN ('pendiente', 'en_proceso', 'corregida', 'vencida'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE INDEX idx_observacion_estado ON observacion (estado);
+
 
 INSERT INTO sector (nombre, descripcion) VALUES
 ('Abarrotes', 'Venta de productos secos y envasados'),
